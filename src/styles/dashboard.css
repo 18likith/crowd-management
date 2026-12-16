@@ -26,33 +26,36 @@
   font-size: 14px;
 }
 
+
+
+/* Dashboard date pickers - match Crowd Entries */
+
 .date-range-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .date-control {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  background: #fff;
-  border: 1px solid #dce4e4;
-  border-radius: 6px;
+  flex-direction: column;
+  gap: 5px;
   color: #718080;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .date-control input {
-  min-width: 0;
-  border: none;
-  outline: none;
-  color: #263b3b;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d6dcdc;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
   font-family: inherit;
-  font-size: 13px;
-  background: transparent;
+  font-size: 14px;
 }
+
+
 
 /* KPI cards */
 
@@ -356,4 +359,206 @@
 .kpi-card-secondary .comparison-indicator span:last-child {
   grid-column: 1 / -1;
   white-space: nowrap;
+}
+
+
+
+/* Live gender donut */
+
+.gender-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.gender-donut-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px 0 20px;
+}
+
+.gender-donut {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #159b83 0% var(--male-share),
+    #70a9c0 var(--male-share) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gender-donut-center {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.gender-donut-center span {
+  color: #718080;
+  font-size: 13px;
+}
+
+.gender-donut-center strong {
+  color: #173b3b;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.gender-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.gender-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #718080;
+  font-size: 13px;
+}
+
+.gender-legend-item strong {
+  color: #173b3b;
+}
+
+.gender-legend-item small {
+  color: #899898;
+}
+
+.gender-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.male-dot {
+  background: #159b83;
+}
+
+.female-dot {
+  background: #70a9c0;
+}
+
+
+
+
+
+/* Overall Occupancy chart */
+.occupancy-card {
+  width: 100%;
+}
+
+.chart-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.chart-card-heading h3 {
+  margin: 0;
+}
+
+.chart-heading-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.occupancy-dot {
+  background: #159b83;
+}
+
+.chart-legend-label {
+  color: #879292;
+  font-size: 12px;
+}
+
+.live-badge {
+  margin-left: 12px;
+  padding: 4px 7px;
+  color: #fff;
+  background: #b42318;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Demographics section */
+.demographics-section {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.demographics-section-title {
+  margin: 0 0 14px;
+  color: #202828;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.demographics-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.gender-card,
+.demographics-analysis-card {
+  min-width: 0;
+}
+
+.demographics-analysis-card {
+  width: 100%;
+}
+
+.demographics-analysis-card .chart-card-heading {
+  margin-bottom: 12px;
+}
+
+.demographics-analysis-card .male-dot {
+  background: #80b4b0;
+}
+
+.demographics-analysis-card .female-dot {
+  background: #a6d8d5;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .demographics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .chart-card-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .chart-heading-right {
+    flex-wrap: wrap;
+  }
 }

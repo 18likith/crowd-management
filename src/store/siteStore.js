@@ -14,6 +14,14 @@ export const useSiteStore = create(
 
       setDateRange: (startDate, endDate) =>
         set({ startDate, endDate }),
+
+      // Reset dates when the user logs out
+      resetPreferences: () =>
+        set({
+          selectedSiteId: "",
+          startDate: "",
+          endDate: "",
+        }),
     }),
     {
       name: "crowd-management-preferences",

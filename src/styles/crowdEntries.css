@@ -2,7 +2,8 @@
 .entries-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
+  min-width: 0;
 }
 
 .entries-toolbar {
@@ -14,49 +15,42 @@
 
 .entries-toolbar h2 {
   margin: 0;
-  color: #173b3b;
-  font-size: 23px;
+  color: #263333;
+  font-size: 21px;
+  font-weight: 500;
 }
 
-.entries-toolbar p {
-  margin: 7px 0 0;
+.date-range-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.date-range-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   color: #718080;
+  font-size: 12px;
+}
+
+.date-range-controls input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d6dcdc;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
   font-size: 14px;
 }
 
-.entries-toolbar select {
-  min-width: 210px;
-  padding: 11px 14px;
-  border: 1px solid #dce4e4;
-  border-radius: 7px;
-  background: #fff;
-  color: #263b3b;
-}
-
 .entries-card {
+  width: 100%;
   overflow: hidden;
   background: #fff;
-  border: 1px solid #e8eeee;
-  border-radius: 10px;
-}
-
-.entries-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px;
-  border-bottom: 1px solid #e8eeee;
-}
-
-.entries-card-header h3 {
-  margin: 0;
-  color: #173b3b;
-  font-size: 17px;
-}
-
-.entries-card-header span {
-  color: #718080;
-  font-size: 13px;
+  border: 1px solid #dfe4e4;
+  border-radius: 6px;
 }
 
 .table-wrapper {
@@ -73,23 +67,34 @@
 
 .entries-table th,
 .entries-table td {
-  padding: 16px 22px;
-  border-bottom: 1px solid #edf1f1;
+  padding: 12px 30px;
+  border-bottom: 1px solid #e5e5e5;
   font-size: 13px;
 }
 
 .entries-table th {
-  background: #f8fafa;
-  color: #718080;
+  height: 48px;
+  background: #e8e8e8;
+  color: #222;
   font-weight: 600;
 }
 
 .entries-table td {
-  color: #344646;
+  height: 48px;
+  color: #777;
+  font-weight: 400;
+}
+
+.entries-table tbody tr {
+  background: #fff;
 }
 
 .entries-table tbody tr:hover {
   background: #f8fafa;
+}
+
+.entries-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .entries-message {
@@ -106,44 +111,99 @@
 .entries-pagination {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 18px 22px;
-  border-top: 1px solid #e8eeee;
-  color: #718080;
-  font-size: 13px;
-}
-
-.entries-pagination div {
-  display: flex;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 20px 20px;
 }
 
 .entries-pagination button {
-  padding: 9px 15px;
-  border: 1px solid #dce4e4;
-  border-radius: 6px;
-  background: #fff;
-  color: #344646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 30px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #333;
+  font-size: 13px;
   cursor: pointer;
 }
 
+.entries-pagination .pagination-number {
+  position: relative;
+}
+
+.entries-pagination .pagination-number.active {
+  color: #173b3b;
+  font-weight: 600;
+}
+
+.entries-pagination .pagination-number.active::after {
+  position: absolute;
+  right: 3px;
+  bottom: -2px;
+  left: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: #159b83;
+  content: "";
+}
+
+.entries-pagination .pagination-arrow {
+  font-size: 21px;
+  font-weight: 400;
+}
+
 .entries-pagination button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .entries-pagination button:not(:disabled):hover {
   background: #edf6f4;
-  border-color: #159b83;
 }
 
-@media (max-width: 600px) {
+.pagination-ellipsis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 30px;
+  border: 1px solid #d4dada;
+  border-radius: 4px;
+  color: #333;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
   .entries-toolbar {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .entries-toolbar select {
+  .date-range-controls {
     width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .date-range-controls label {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .date-range-controls input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .entries-table th,
+  .entries-table td {
+    padding: 14px 16px;
+  }
+
+  .entries-toolbar h2 {
+    font-size: 19px;
   }
 }

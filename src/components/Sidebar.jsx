@@ -8,12 +8,14 @@ import {
 } from "lucide-react";
 
 import "../styles/sidebar.css";
+import { useSiteStore } from "../store/siteStore";
 
 function Sidebar() {
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const handleLogout = () => {
+    useSiteStore.getState().resetPreferences();
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
   };

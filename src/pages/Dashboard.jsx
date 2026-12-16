@@ -6,15 +6,13 @@ import {
   Line,
   AreaChart,
   Area,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Legend,
+  ReferenceLine,
 } from "recharts";
 
 import { getSites } from "../services/siteService";
@@ -35,11 +33,9 @@ import { useSiteStore } from "../store/siteStore";
 
 import "../styles/dashboard.css";
 
-
 function getPreviousDate(date) {
   const previousDay = new Date(`${date}T00:00:00Z`);
   previousDay.setUTCDate(previousDay.getUTCDate() - 1);
-
   return previousDay.toISOString().slice(0, 10);
 }
 
@@ -56,7 +52,6 @@ function getPercentageChange(current, previous) {
 
   return ((Number(current) - Number(previous)) / Number(previous)) * 100;
 }
-
 
 function ComparisonIndicator({ value, loading }) {
   if (loading) {
@@ -81,9 +76,7 @@ function ComparisonIndicator({ value, loading }) {
       }`}
     >
       <span>{isIncrease ? "↑" : isUnchanged ? "–" : "↓"}</span>
-
       <strong>{Math.abs(value).toFixed(1)}%</strong>
-
       <span>
         {isUnchanged
           ? "Same as yesterday"
@@ -95,22 +88,27 @@ function ComparisonIndicator({ value, loading }) {
   );
 }
 
+function formatChartTime(value) {
+  if (!value) return "";
+
+  const parts = value.split(" ");
+  return parts[1]?.slice(0, 5) || value;
+}
+
+
 
 function Dashboard() {
   const [liveOccupancy, setLiveOccupancy] = useState(null);
-  const [liveGender, setLiveGender] = useState(null);
   const [recentAlerts, setRecentAlerts] = useState([]);
 
-  // Shared site and date state
   const selectedSiteId = useSiteStore(
-  (state) => state.selectedSiteId
-);
+    (state) => state.selectedSiteId
+  );
 
   const startDate = useSiteStore((state) => state.startDate);
   const endDate = useSiteStore((state) => state.endDate);
   const setDateRange = useSiteStore((state) => state.setDateRange);
 
-  // Fetch sites
   const {
     data: sites = [],
     isLoading: sitesLoading,
@@ -120,10 +118,9 @@ function Dashboard() {
     queryFn: getSites,
   });
 
-  // Determine active site
   const activeSiteId = sites.some(
     (site) => site.siteId === selectedSiteId
-    )
+  )
     ? selectedSiteId
     : sites[0]?.siteId;
 
@@ -131,7 +128,6 @@ function Dashboard() {
     (site) => site.siteId === activeSiteId
   );
 
-  // Calculate date range using selected site's timezone
   const timeZone = activeSite?.timezone;
   const today = timeZone ? getTodayDate(timeZone) : "";
 
@@ -163,8 +159,6 @@ function Dashboard() {
     ...yesterdayRange,
   };
 
-
-  // Analytics API parameters
   const analyticsParams = {
     siteId: activeSiteId,
     ...dateRange,
@@ -179,7 +173,6 @@ function Dashboard() {
     if (!activeSiteId) return;
 
     setLiveOccupancy(null);
-    setLiveGender(null);
     setRecentAlerts([]);
 
     let socket;
@@ -193,13 +186,7 @@ function Dashboard() {
 
     const handleLiveOccupancy = (data) => {
       if (data.siteId !== activeSiteId) return;
-
       setLiveOccupancy(data.siteOccupancy);
-
-      setLiveGender({
-        male: data.genderCount?.male ?? 0,
-        female: data.genderCount?.female ?? 0,
-      });
     };
 
     const handleAlert = (data) => {
@@ -239,11 +226,10 @@ function Dashboard() {
     ...queryOptions,
   });
 
-
   const {
     data: yesterdayFootfall,
     isLoading: yesterdayFootfallLoading,
-    } = useQuery({
+  } = useQuery({
     queryKey: ["footfall", "yesterday", yesterdayParams],
     queryFn: () => getFootfall(yesterdayParams),
     enabled: Boolean(activeSiteId && yesterdayRange && isTodaySelected),
@@ -252,12 +238,11 @@ function Dashboard() {
   const {
     data: yesterdayDwell,
     isLoading: yesterdayDwellLoading,
-    } = useQuery({
+  } = useQuery({
     queryKey: ["dwell", "yesterday", yesterdayParams],
     queryFn: () => getDwell(yesterdayParams),
     enabled: Boolean(activeSiteId && yesterdayRange && isTodaySelected),
   });
-
 
   const { data: occupancy, isLoading: occupancyLoading } = useQuery({
     queryKey: ["occupancy", analyticsParams],
@@ -272,11 +257,11 @@ function Dashboard() {
   });
 
   const footfallChange = isTodaySelected
-  ? getPercentageChange(
-      footfall?.footfall,
-      yesterdayFootfall?.footfall
-    )
-  : null;
+    ? getPercentageChange(
+        footfall?.footfall,
+        yesterdayFootfall?.footfall
+      )
+    : null;
 
   const dwellChange = isTodaySelected
     ? getPercentageChange(
@@ -289,211 +274,343 @@ function Dashboard() {
   if (sitesError) return <p>Unable to load sites.</p>;
 
   // Chart data
-  const occupancyData = (occupancy?.buckets || []).map((bucket) => ({
-    time: bucket.local,
-    occupancy: bucket.avg,
-  }));
+  // const occupancyData = (occupancy?.buckets || []).map((bucket) => ({
+  //   time: bucket.local,
+  //   occupancy: bucket.avg,
+  // }));
+  // console.log("Occupancy API buckets:", occupancy?.buckets);
+  
+// const occupancyData = (occupancy?.buckets || []).map((bucket) => ({
+//   time: bucket.local,
+//   occupancy: bucket.avg === 0 ? null : bucket.avg,
+// }));
 
+
+const occupancyBuckets = occupancy?.buckets || [];
+
+const occupancyData = occupancyBuckets.map((bucket) => ({
+  time: bucket.local,
+  occupancy: Number(bucket.avg) === 0 ? null : bucket.avg,
+}));
+
+const lastValidOccupancyTime = occupancyBuckets.reduce(
+  (lastTime, bucket) =>
+    Number(bucket.avg) > 0 ? bucket.local : lastTime,
+  null
+);
+
+  // const demographicsData = (demographics?.buckets || []).map((bucket) => ({
+  //   time: bucket.local,
+  //   male: bucket.male,
+  //   female: bucket.female,
+  // }));
+  //console.log("Demographics API buckets:", demographics?.buckets);
   const demographicsData = (demographics?.buckets || []).map((bucket) => ({
-    time: bucket.local,
-    male: bucket.male,
-    female: bucket.female,
-  }));
+  time: bucket.local,
+  male: Number(bucket.male) === 0 ? null : bucket.male,
+  female: Number(bucket.female) === 0 ? null : bucket.female,
+}));
 
-  const liveGenderData = liveGender
-    ? [
-        { name: "Male", value: liveGender.male },
-        { name: "Female", value: liveGender.female },
-      ].filter((item) => item.value > 0)
-    : [];
+  // Gender distribution
+  const maleTotal = demographicsData.reduce(
+    (total, bucket) => total + (Number(bucket.male) || 0),
+    0
+  );
 
-  const COLORS = ["#159b83", "#70a9c0"];
+  const femaleTotal = demographicsData.reduce(
+    (total, bucket) => total + (Number(bucket.female) || 0),
+    0
+  );
+
+  const totalGender = maleTotal + femaleTotal;
+
+  const malePercentage = totalGender
+    ? (maleTotal / totalGender) * 100
+    : 0;
+
+  const femalePercentage = totalGender
+    ? (femaleTotal / totalGender) * 100
+    : 0;
 
   return (
     <div className="dashboard-page">
-        <div className="dashboard-toolbar">
-          <div>
-            <h2>Overview Dashboard</h2>
-            <p>Monitor crowd activity and visitor analytics.</p>
-          </div>
-          <div className="date-range-controls">
-            <label className="date-control">
-              <span>From</span>
-              <input
-                type="date"
-                value={effectiveStartDate}
-                max={effectiveEndDate}
-                onChange={(event) =>
-                  setDateRange(event.target.value, effectiveEndDate)
-                }
-              />
-            </label>
-
-            <label className="date-control">
-              <span>To</span>
-              <input
-                type="date"
-                value={effectiveEndDate}
-                min={effectiveStartDate}
-                max={today}
-                onChange={(event) =>
-                  setDateRange(effectiveStartDate, event.target.value)
-                }
-              />
-            </label>
-          </div>
+      <div className="dashboard-toolbar">
+        <div>
+          <h2>Overview Dashboard</h2>
+          <p>Monitor crowd activity and visitor analytics.</p>
         </div>
-        
-        <section className="kpi-grid">
-          <div className="kpi-card kpi-card-primary">
-            <div className="kpi-item">
-              <p>Live Occupancy</p>
 
-              <h3>
-                {liveOccupancy === null
-                  ? "—"
-                  : liveOccupancy.toLocaleString()}
-              </h3>
+        <div className="date-range-controls">
+          <label className="date-control">
+            <span>From</span>
+            <input
+              type="date"
+              value={effectiveStartDate}
+              max={effectiveEndDate}
+              onChange={(event) =>
+                setDateRange(event.target.value, effectiveEndDate)
+              }
+            />
+          </label>
 
-              <span>Updated in real time</span>
-            </div>
+          <label className="date-control">
+            <span>To</span>
+            <input
+              type="date"
+              value={effectiveEndDate}
+              min={effectiveStartDate}
+              max={today}
+              onChange={(event) =>
+                setDateRange(effectiveStartDate, event.target.value)
+              }
+            />
+          </label>
+        </div>
+      </div>
 
-            <div className="kpi-divider" />
-
-            <div className="kpi-item">
-              <p>Today's Footfall</p>
-
-              <h3>
-                {footfallLoading
-                  ? "..."
-                  : (footfall?.footfall ?? "—").toLocaleString()}
-              </h3>
-
-              <ComparisonIndicator
-                value={footfallChange}
-                loading={yesterdayFootfallLoading}
-              />
-            </div>
+      {/* KPI Cards */}
+      <section className="kpi-grid">
+        <div className="kpi-card kpi-card-primary">
+          <div className="kpi-item">
+            <p>Live Occupancy</p>
+            <h3>
+              {liveOccupancy === null
+                ? "—"
+                : liveOccupancy.toLocaleString()}
+            </h3>
+            <span>Updated in real time</span>
           </div>
 
-          <div className="kpi-card kpi-card-secondary">
-            <p>Average Dwell Time</p>
+          <div className="kpi-divider" />
 
+          <div className="kpi-item">
+            <p>Today's Footfall</p>
             <h3>
-              {dwellLoading
+              {footfallLoading
                 ? "..."
-                : dwell?.avgDwellMinutes != null
-                  ? `${Number(dwell.avgDwellMinutes).toFixed(2)} min`
-                  : "—"}
+                : (footfall?.footfall ?? "—").toLocaleString()}
             </h3>
-
             <ComparisonIndicator
-              value={dwellChange}
-              loading={yesterdayDwellLoading}
+              value={footfallChange}
+              loading={yesterdayFootfallLoading}
             />
           </div>
-        </section>
-
-      <section className="chart-grid">
-        <div className="chart-card">
-          <h3>Occupancy Timeline</h3>
-          {occupancyLoading ? (
-            <p>Loading chart...</p>
-          ) : occupancyData.length ? (
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={occupancyData}>
-                <defs>
-                  <linearGradient id="occupancyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#159b83" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#159b83" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="time"
-                  tickFormatter={(value) => value.split(" ")[1]?.slice(0, 5)}
-                  tick={{ fontSize: 11 }}
-                />
-                <YAxis />
-                <Tooltip />
-                <Area
-                  type="monotone"
-                  dataKey="occupancy"
-                  stroke="#159b83"
-                  fill="url(#occupancyFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <p>No occupancy data available.</p>
-          )}
         </div>
 
-        <div className="chart-card">
-          <h3>Live Gender Breakdown</h3>
-          {liveGenderData.length ? (
-            <ResponsiveContainer width="100%" height={280}>
-              <PieChart>
-                <Pie
-                  data={liveGenderData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={90}
-                  label
-                >
-                  {liveGenderData.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          ) : (
-            <p>Waiting for live demographic data...</p>
-          )}
-        </div>
-
-        <div className="chart-card chart-card-wide">
-          <h3>Male vs Female Timeline</h3>
-          {demographicsLoading ? (
-            <p>Loading chart...</p>
-          ) : demographicsData.length ? (
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={demographicsData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="time"
-                  tickFormatter={(value) => value.split(" ")[1]?.slice(0, 5)}
-                  tick={{ fontSize: 11 }}
-                />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="male"
-                  stroke="#159b83"
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="female"
-                  stroke="#70a9c0"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <p>No demographic data available.</p>
-          )}
+        <div className="kpi-card kpi-card-secondary">
+          <p>Average Dwell Time</p>
+          <h3>
+            {dwellLoading
+              ? "..."
+              : dwell?.avgDwellMinutes != null
+                ? `${Number(dwell.avgDwellMinutes).toFixed(2)} min`
+                : "—"}
+          </h3>
+          <ComparisonIndicator
+            value={dwellChange}
+            loading={yesterdayDwellLoading}
+          />
         </div>
       </section>
 
+      {/* Charts */}
+      
+      {/* Overall Occupancy */}
+      <section className="chart-card occupancy-card">
+        <div className="chart-card-heading">
+          <h3>Overall Occupancy</h3>
+
+          <div className="chart-heading-right">
+            <span className="chart-legend-dot occupancy-dot" />
+            <span className="chart-legend-label">Occupancy</span>
+            <span className="live-badge">LIVE</span>
+          </div>
+        </div>
+
+        {occupancyLoading ? (
+          <p>Loading chart...</p>
+        ) : occupancyData.length ? (
+          <ResponsiveContainer width="100%" height={280}>
+            <AreaChart data={occupancyData}>
+              <defs>
+                <linearGradient
+                  id="occupancyFill"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#159b83" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="#159b83" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
+              <XAxis
+                dataKey="time"
+                tickFormatter={(value) => value.split(" ")[1]?.slice(0, 5)}
+                tick={{ fontSize: 11 }}
+                label={{
+                  value: "Time",
+                  position: "insideBottom",
+                  offset: -5,
+                }}
+              />
+
+              <YAxis
+                tick={{ fontSize: 11 }}
+                label={{
+                  value: "Count",
+                  angle: -90,
+                  position: "insideLeft",
+                }}
+              />
+
+              <Tooltip />
+              <ReferenceLine
+                x={lastValidOccupancyTime}
+                stroke="#e05b5b"
+                strokeDasharray="5 5"
+                label={{
+                  value: "Live",
+                  position: "insideTopRight",
+                  fill: "#e05b5b",
+                  fontSize: 12,
+                }}
+              />
+
+              <Area
+                type="monotone"
+                dataKey="occupancy"
+                stroke="#80b4b0"
+                strokeWidth={2}
+                fill="url(#occupancyFill)"
+                connectNulls={false}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        ) : (
+          <p>No occupancy data available.</p>
+        )}
+      </section>
+
+      {/* Demographics */}
+      <section className="demographics-section">
+        <h3 className="demographics-section-title">Demographics</h3>
+
+        <div className="demographics-grid">
+          {/* Donut */}
+          <div className="chart-card gender-card">
+            <h3>Chart of Demographics</h3>
+
+            {demographicsLoading ? (
+              <p>Loading demographics...</p>
+            ) : totalGender > 0 ? (
+              <>
+                <div className="gender-donut-wrapper">
+                  <div
+                    className="gender-donut"
+                    style={{
+                      "--male-share": `${malePercentage}%`,
+                    }}
+                  >
+                    <div className="gender-donut-center">
+                      <span>Gender Distribution</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="gender-legend">
+                  <div className="gender-legend-item">
+                    <span className="gender-dot male-dot" />
+                    <span>Male</span>
+                    <small>{malePercentage.toFixed(1)}%</small>
+                  </div>
+
+                  <div className="gender-legend-item">
+                    <span className="gender-dot female-dot" />
+                    <span>Female</span>
+                    <small>{femalePercentage.toFixed(1)}%</small>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p>No demographic data available.</p>
+            )}
+          </div>
+
+          {/* Male vs Female Timeline */}
+          <div className="chart-card demographics-analysis-card">
+            <div className="chart-card-heading">
+              <h3>Demographics Analysis</h3>
+
+              <div className="chart-heading-right">
+                <span className="chart-legend-dot male-dot" />
+                <span className="chart-legend-label">Male</span>
+
+                <span className="chart-legend-dot female-dot" />
+                <span className="chart-legend-label">Female</span>
+              </div>
+            </div>
+
+            {demographicsLoading ? (
+              <p>Loading chart...</p>
+            ) : demographicsData.length ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={demographicsData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
+                  <XAxis
+                    dataKey="time"
+                    tickFormatter={(value) => value.split(" ")[1]?.slice(0, 5)}
+                    tick={{ fontSize: 11 }}
+                    label={{
+                      value: "Time",
+                      position: "insideBottom",
+                      offset: -5,
+                    }}
+                  />
+
+                  <YAxis
+                    tick={{ fontSize: 11 }}
+                    label={{
+                      value: "Count",
+                      angle: -90,
+                      position: "insideLeft",
+                    }}
+                  />
+
+                  <Tooltip />
+
+                  <Line
+                    type="monotone"
+                    dataKey="male"
+                    stroke="#80b4b0"
+                    strokeWidth={2}
+                    dot={false}
+                    connectNulls={false}
+                  />
+
+                  <Line
+                    type="monotone"
+                    dataKey="female"
+                    stroke="#a6d8d5"
+                    strokeWidth={2}
+                    dot={false}
+                    connectNulls={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <p>No demographic data available.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+
+      {/* Recent Crowd Activity */}
       <section className="chart-card recent-activity">
         <h3>Recent Crowd Activity</h3>
 

@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { getSites } from "../services/siteService";
@@ -7,9 +7,34 @@ import { getEntryExit } from "../services/analyticsService";
 import { getTodayDate, getUtcRange } from "../utils/dateUtils";
 import { useSiteStore } from "../store/siteStore";
 
+
 import "../styles/crowdEntries.css";
 
 const PAGE_SIZE = 10;
+
+function getVisiblePages(currentPage, totalPages) {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 3) {
+    return [1, 2, 3, "...", totalPages];
+  }
+
+  if (currentPage >= totalPages - 2) {
+    return [1, "...", totalPages - 2, totalPages - 1, totalPages];
+  }
+
+  return [
+    1,
+    "...",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "...",
+    totalPages,
+  ];
+}
 
 function CrowdEntries() {
   const [pageNumber, setPageNumber] = useState(1);
@@ -17,10 +42,6 @@ function CrowdEntries() {
   // Shared site and date state
   const selectedSiteId = useSiteStore(
     (state) => state.selectedSiteId
-  );
-
-  const setSelectedSiteId = useSiteStore(
-    (state) => state.setSelectedSiteId
   );
 
   const startDate = useSiteStore((state) => state.startDate);
@@ -48,10 +69,11 @@ function CrowdEntries() {
     (site) => site.siteId === activeSiteId
   );
 
-  // Calculate date range using selected site's timezone
+  // Use the selected site's timezone
   const timeZone = activeSite?.timezone;
   const today = timeZone ? getTodayDate(timeZone) : "";
 
+  // Shared date range
   const effectiveStartDate = startDate || today;
   const effectiveEndDate = endDate || today;
 
@@ -61,7 +83,11 @@ function CrowdEntries() {
     effectiveEndDate &&
     effectiveStartDate <= effectiveEndDate &&
     effectiveEndDate <= today
-      ? getUtcRange(effectiveStartDate, effectiveEndDate, timeZone)
+      ? getUtcRange(
+          effectiveStartDate,
+          effectiveEndDate,
+          timeZone
+        )
       : null;
 
   // API parameters
@@ -72,6 +98,7 @@ function CrowdEntries() {
     pageNumber,
   };
 
+  // Fetch visitor records
   const {
     data,
     isLoading: entriesLoading,
@@ -82,20 +109,29 @@ function CrowdEntries() {
     enabled: Boolean(activeSiteId && dateRange),
   });
 
-  if (sitesLoading) return <p>Loading sites...</p>;
-  if (sitesError) return <p>Unable to load sites.</p>;
+  useEffect(() => {
+  setPageNumber(1);
+  }, [activeSiteId]);
+
+  if (sitesLoading) {
+    return <p className="entries-message">Loading sites...</p>;
+  }
+
+  if (sitesError) {
+    return (
+      <p className="entries-message entries-error">
+        Unable to load sites.
+      </p>
+    );
+  }
 
   const records = data?.records || [];
   const totalPages = data?.totalPages || 1;
-  const totalRecords = data?.totalRecords || 0;
 
   return (
     <div className="entries-page">
       <div className="entries-toolbar">
-        <div>
-          <h2>Crowd Entries</h2>
-          <p>View and monitor visitor entry and exit records.</p>
-        </div>
+        <h2>Overview</h2>
 
         <div className="date-range-controls">
           <label>
@@ -105,7 +141,10 @@ function CrowdEntries() {
               value={effectiveStartDate}
               max={effectiveEndDate}
               onChange={(event) => {
-                setDateRange(event.target.value, effectiveEndDate);
+                setDateRange(
+                  event.target.value,
+                  effectiveEndDate
+                );
                 setPageNumber(1);
               }}
             />
@@ -119,36 +158,22 @@ function CrowdEntries() {
               min={effectiveStartDate}
               max={today}
               onChange={(event) => {
-                setDateRange(effectiveStartDate, event.target.value);
+                setDateRange(
+                  effectiveStartDate,
+                  event.target.value
+                );
                 setPageNumber(1);
               }}
             />
           </label>
-
-          <select
-            value={activeSiteId || ""}
-            onChange={(event) => {
-              setSelectedSiteId(event.target.value);
-              setPageNumber(1);
-            }}
-          >
-            {sites.map((site) => (
-              <option key={site.siteId} value={site.siteId}>
-                {site.name}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
       <div className="entries-card">
-        <div className="entries-card-header">
-          <h3>Visitor Records</h3>
-          <span>{totalRecords} records</span>
-        </div>
-
         {entriesLoading ? (
-          <p className="entries-message">Loading visitor records...</p>
+          <p className="entries-message">
+            Loading visitor records...
+          </p>
         ) : entriesError ? (
           <p className="entries-message entries-error">
             Unable to load visitor records.
@@ -166,24 +191,26 @@ function CrowdEntries() {
             <table className="entries-table">
               <thead>
                 <tr>
-                  <th>Visitor Name</th>
-                  <th>Gender</th>
-                  <th>Entry Time</th>
-                  <th>Exit Time</th>
+                  <th>Name</th>
+                  <th>Sex</th>
+                  <th>Entry</th>
+                  <th>Exit</th>
                   <th>Dwell Time</th>
                 </tr>
               </thead>
 
               <tbody>
-                {records.map((record) => (
-                  <tr key={record.personId}>
+                {records.map((record, index) => (
+                  <tr key={record.personId || index}>
                     <td>{record.personName || "—"}</td>
                     <td>{record.gender || "—"}</td>
                     <td>{record.entryLocal || "—"}</td>
                     <td>{record.exitLocal || "—"}</td>
                     <td>
                       {record.dwellMinutes != null
-                        ? `${record.dwellMinutes} min`
+                        ? `${Math.floor(
+                            record.dwellMinutes
+                          )} min`
                         : "—"}
                     </td>
                   </tr>
@@ -194,25 +221,52 @@ function CrowdEntries() {
         )}
 
         <div className="entries-pagination">
-          <span>
-            Page {pageNumber} of {totalPages}
-          </span>
+          <button
+            className="pagination-arrow"
+            disabled={pageNumber <= 1 || entriesLoading}
+            onClick={() =>
+              setPageNumber((page) => page - 1)
+            }
+            aria-label="Previous page"
+          >
+            ‹
+          </button>
 
-          <div>
-            <button
-              disabled={pageNumber <= 1 || entriesLoading}
-              onClick={() => setPageNumber((page) => page - 1)}
-            >
-              Previous
-            </button>
+          {getVisiblePages(pageNumber, totalPages).map(
+            (page, index) =>
+              page === "..." ? (
+                <span
+                  className="pagination-ellipsis"
+                  key={`ellipsis-${index}`}
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={page}
+                  className={`pagination-number ${
+                    pageNumber === page ? "active" : ""
+                  }`}
+                  disabled={entriesLoading}
+                  onClick={() => setPageNumber(page)}
+                >
+                  {page}
+                </button>
+              )
+          )}
 
-            <button
-              disabled={pageNumber >= totalPages || entriesLoading}
-              onClick={() => setPageNumber((page) => page + 1)}
-            >
-              Next
-            </button>
-          </div>
+          <button
+            className="pagination-arrow"
+            disabled={
+              pageNumber >= totalPages || entriesLoading
+            }
+            onClick={() =>
+              setPageNumber((page) => page + 1)
+            }
+            aria-label="Next page"
+          >
+            ›
+          </button>
         </div>
       </div>
     </div>
