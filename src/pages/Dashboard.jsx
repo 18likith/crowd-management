@@ -35,6 +35,67 @@ import { useSiteStore } from "../store/siteStore";
 
 import "../styles/dashboard.css";
 
+
+function getPreviousDate(date) {
+  const previousDay = new Date(`${date}T00:00:00Z`);
+  previousDay.setUTCDate(previousDay.getUTCDate() - 1);
+
+  return previousDay.toISOString().slice(0, 10);
+}
+
+function getPercentageChange(current, previous) {
+  if (
+    current == null ||
+    previous == null ||
+    !Number.isFinite(Number(current)) ||
+    !Number.isFinite(Number(previous)) ||
+    Number(previous) <= 0
+  ) {
+    return null;
+  }
+
+  return ((Number(current) - Number(previous)) / Number(previous)) * 100;
+}
+
+
+function ComparisonIndicator({ value, loading }) {
+  if (loading) {
+    return <span className="comparison-text">Comparing...</span>;
+  }
+
+  if (value === null || !Number.isFinite(value)) {
+    return (
+      <span className="comparison-text">
+        No comparison available
+      </span>
+    );
+  }
+
+  const isIncrease = value > 0;
+  const isUnchanged = value === 0;
+
+  return (
+    <div
+      className={`comparison-indicator ${
+        isUnchanged ? "neutral" : isIncrease ? "increase" : "decrease"
+      }`}
+    >
+      <span>{isIncrease ? "↑" : isUnchanged ? "–" : "↓"}</span>
+
+      <strong>{Math.abs(value).toFixed(1)}%</strong>
+
+      <span>
+        {isUnchanged
+          ? "Same as yesterday"
+          : isIncrease
+            ? "More than yesterday"
+            : "Less than yesterday"}
+      </span>
+    </div>
+  );
+}
+
+
 function Dashboard() {
   const [liveOccupancy, setLiveOccupancy] = useState(null);
   const [liveGender, setLiveGender] = useState(null);
@@ -42,12 +103,8 @@ function Dashboard() {
 
   // Shared site and date state
   const selectedSiteId = useSiteStore(
-    (state) => state.selectedSiteId
-  );
-
-  const setSelectedSiteId = useSiteStore(
-    (state) => state.setSelectedSiteId
-  );
+  (state) => state.selectedSiteId
+);
 
   const startDate = useSiteStore((state) => state.startDate);
   const endDate = useSiteStore((state) => state.endDate);
@@ -66,7 +123,7 @@ function Dashboard() {
   // Determine active site
   const activeSiteId = sites.some(
     (site) => site.siteId === selectedSiteId
-  )
+    )
     ? selectedSiteId
     : sites[0]?.siteId;
 
@@ -89,6 +146,23 @@ function Dashboard() {
     effectiveEndDate <= today
       ? getUtcRange(effectiveStartDate, effectiveEndDate, timeZone)
       : null;
+
+  const isTodaySelected =
+    effectiveStartDate === today &&
+    effectiveEndDate === today;
+
+  const yesterday = today ? getPreviousDate(today) : "";
+
+  const yesterdayRange =
+    timeZone && yesterday
+      ? getUtcRange(yesterday, yesterday, timeZone)
+      : null;
+
+  const yesterdayParams = {
+    siteId: activeSiteId,
+    ...yesterdayRange,
+  };
+
 
   // Analytics API parameters
   const analyticsParams = {
@@ -165,6 +239,26 @@ function Dashboard() {
     ...queryOptions,
   });
 
+
+  const {
+    data: yesterdayFootfall,
+    isLoading: yesterdayFootfallLoading,
+    } = useQuery({
+    queryKey: ["footfall", "yesterday", yesterdayParams],
+    queryFn: () => getFootfall(yesterdayParams),
+    enabled: Boolean(activeSiteId && yesterdayRange && isTodaySelected),
+  });
+
+  const {
+    data: yesterdayDwell,
+    isLoading: yesterdayDwellLoading,
+    } = useQuery({
+    queryKey: ["dwell", "yesterday", yesterdayParams],
+    queryFn: () => getDwell(yesterdayParams),
+    enabled: Boolean(activeSiteId && yesterdayRange && isTodaySelected),
+  });
+
+
   const { data: occupancy, isLoading: occupancyLoading } = useQuery({
     queryKey: ["occupancy", analyticsParams],
     queryFn: () => getOccupancy(analyticsParams),
@@ -176,6 +270,20 @@ function Dashboard() {
     queryFn: () => getDemographics(analyticsParams),
     ...queryOptions,
   });
+
+  const footfallChange = isTodaySelected
+  ? getPercentageChange(
+      footfall?.footfall,
+      yesterdayFootfall?.footfall
+    )
+  : null;
+
+  const dwellChange = isTodaySelected
+    ? getPercentageChange(
+        dwell?.avgDwellMinutes,
+        yesterdayDwell?.avgDwellMinutes
+      )
+    : null;
 
   if (sitesLoading) return <p>Loading sites...</p>;
   if (sitesError) return <p>Unable to load sites.</p>;
@@ -203,78 +311,88 @@ function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-toolbar">
-        <div>
-          <h2>Overview Dashboard</h2>
-          <p>Monitor crowd activity and visitor analytics.</p>
-        </div>
+        <div className="dashboard-toolbar">
+          <div>
+            <h2>Overview Dashboard</h2>
+            <p>Monitor crowd activity and visitor analytics.</p>
+          </div>
+          <div className="date-range-controls">
+            <label className="date-control">
+              <span>From</span>
+              <input
+                type="date"
+                value={effectiveStartDate}
+                max={effectiveEndDate}
+                onChange={(event) =>
+                  setDateRange(event.target.value, effectiveEndDate)
+                }
+              />
+            </label>
 
-        <div className="date-range-controls">
-          <label>
-            From
-            <input
-              type="date"
-              value={effectiveStartDate}
-              max={effectiveEndDate}
-              onChange={(event) =>
-                setDateRange(event.target.value, effectiveEndDate)
-              }
+            <label className="date-control">
+              <span>To</span>
+              <input
+                type="date"
+                value={effectiveEndDate}
+                min={effectiveStartDate}
+                max={today}
+                onChange={(event) =>
+                  setDateRange(effectiveStartDate, event.target.value)
+                }
+              />
+            </label>
+          </div>
+        </div>
+        
+        <section className="kpi-grid">
+          <div className="kpi-card kpi-card-primary">
+            <div className="kpi-item">
+              <p>Live Occupancy</p>
+
+              <h3>
+                {liveOccupancy === null
+                  ? "—"
+                  : liveOccupancy.toLocaleString()}
+              </h3>
+
+              <span>Updated in real time</span>
+            </div>
+
+            <div className="kpi-divider" />
+
+            <div className="kpi-item">
+              <p>Today's Footfall</p>
+
+              <h3>
+                {footfallLoading
+                  ? "..."
+                  : (footfall?.footfall ?? "—").toLocaleString()}
+              </h3>
+
+              <ComparisonIndicator
+                value={footfallChange}
+                loading={yesterdayFootfallLoading}
+              />
+            </div>
+          </div>
+
+          <div className="kpi-card kpi-card-secondary">
+            <p>Average Dwell Time</p>
+
+            <h3>
+              {dwellLoading
+                ? "..."
+                : dwell?.avgDwellMinutes != null
+                  ? `${Number(dwell.avgDwellMinutes).toFixed(2)} min`
+                  : "—"}
+            </h3>
+
+            <ComparisonIndicator
+              value={dwellChange}
+              loading={yesterdayDwellLoading}
             />
-          </label>
-
-          <label>
-            To
-            <input
-              type="date"
-              value={effectiveEndDate}
-              min={effectiveStartDate}
-              max={today}
-              onChange={(event) =>
-                setDateRange(effectiveStartDate, event.target.value)
-              }
-            />
-          </label>
-
-          <select
-            value={activeSiteId || ""}
-            onChange={(event) => setSelectedSiteId(event.target.value)}
-          >
-            {sites.map((site) => (
-              <option key={site.siteId} value={site.siteId}>
-                {site.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <section className="kpi-grid">
-        <div className="kpi-card">
-          <p>Footfall</p>
-          <h3>
-            {footfallLoading
-              ? "..."
-              : (footfall?.footfall ?? "—").toLocaleString()}
-          </h3>
-        </div>
-
-        <div className="kpi-card">
-          <p>Average Dwell Time</p>
-          <h3>
-            {dwellLoading ? "..." : `${dwell?.avgDwellMinutes ?? "—"} min`}
-          </h3>
-        </div>
-
-        <div className="kpi-card">
-          <p>Live Occupancy</p>
-          <h3>
-            {liveOccupancy === null
-              ? "—"
-              : liveOccupancy.toLocaleString()}
-          </h3>
-          <span>Updated in real time</span>
-        </div>
-      </section>
+          </div>
+        </section>
 
       <section className="chart-grid">
         <div className="chart-card">

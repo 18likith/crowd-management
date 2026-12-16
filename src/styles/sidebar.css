@@ -1,76 +1,218 @@
 
 .sidebar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
   width: 250px;
   min-width: 250px;
   min-height: 100vh;
-  padding: 28px 18px;
-  background: #123b3b;
-  color: #ffffff;
+
+  padding: 28px 16px;
+
   display: flex;
   flex-direction: column;
+
+  color: #ffffff;
+
+  background:
+    radial-gradient(
+      ellipse at 55% 42%,
+      rgba(23, 111, 105, 0.55) 0%,
+      transparent 52%
+    ),
+    linear-gradient(
+      145deg,
+      #102d32 0%,
+      #123d42 48%,
+      #102e34 100%
+    );
 }
 
+/* Subtle geometric background */
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  opacity: 0.12;
+
+  background-image:
+    linear-gradient(30deg, transparent 49.5%, #8bb9b2 50%, transparent 50.5%),
+    linear-gradient(150deg, transparent 49.5%, #8bb9b2 50%, transparent 50.5%),
+    linear-gradient(90deg, transparent 49.5%, #8bb9b2 50%, transparent 50.5%);
+
+  background-size: 58px 100px;
+}
+
+/* Brand */
 .sidebar-brand {
-  margin-bottom: 45px;
-}
-
-.sidebar-brand h2 {
-  margin: 0;
-  font-size: 23px;
-  color: #ffffff;
-}
-
-.sidebar-brand span {
-  display: block;
-  margin-top: 5px;
-  color: #b7ceca;
-  font-size: 12px;
-}
-
-.sidebar-nav {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 52px;
+  padding: 0 6px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-.nav-link {
+/* .brand-logo h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+} */
+.brand-logo h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 7px;
-  color: #d3e2df;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sidebar-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px;
+  border: none;
   background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* Navigation */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nav-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 13px 14px;
+
+  border-radius: 6px;
+
+  color: rgba(255, 255, 255, 0.82);
+  background: transparent;
+
   text-decoration: none;
   font-size: 14px;
+  font-weight: 400;
+
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nav-link.active {
   color: #ffffff;
-  background: #21645d;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #ffffff;
 }
 
 .nav-link:hover {
-  background: #21645d;
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
+/* Logout */
 .logout-button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
+
   width: 100%;
   margin-top: auto;
-  padding: 12px 14px;
+  padding: 13px 14px;
+
   border: none;
-  border-radius: 7px;
+  border-radius: 6px;
+
   background: transparent;
-  color: #d3e2df;
+  color: rgba(255, 255, 255, 0.82);
+
   font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .logout-button:hover {
-  background: #21645d;
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar {
+  flex-shrink: 0;
+  transition: width 0.25s ease, min-width 0.25s ease;
+}
+
+.sidebar.collapsed {
+  width: 76px;
+  min-width: 76px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar.collapsed .brand-logo {
+  display: none;
+}
+
+.sidebar.collapsed .nav-link,
+.sidebar.collapsed .logout-button {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar.collapsed .nav-link.active::before {
+  left: -12px;
 }

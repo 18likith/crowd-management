@@ -5,6 +5,8 @@
   gap: 24px;
 }
 
+/* Dashboard toolbar */
+
 .dashboard-toolbar {
   display: flex;
   justify-content: space-between;
@@ -24,53 +26,161 @@
   font-size: 14px;
 }
 
-.dashboard-toolbar select {
-  min-width: 210px;
-  padding: 11px 14px;
-  border: 1px solid #dce4e4;
-  border-radius: 7px;
-  background: #fff;
-  color: #263b3b;
+.date-range-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+
+.date-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1px solid #dce4e4;
+  border-radius: 6px;
+  color: #718080;
+  font-size: 13px;
+}
+
+.date-control input {
+  min-width: 0;
+  border: none;
+  outline: none;
+  color: #263b3b;
+  font-family: inherit;
+  font-size: 13px;
+  background: transparent;
+}
+
+/* KPI cards */
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 2fr 1fr;
   gap: 20px;
 }
 
-.kpi-card,
-.chart-card {
+.kpi-card {
+  min-width: 0;
+  min-height: 150px;
+  padding: 24px;
   background: #fff;
   border: 1px solid #e8eeee;
-  border-radius: 10px;
-  padding: 22px;
+  border-radius: 8px;
 }
 
-.kpi-card p {
+.kpi-card-primary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.kpi-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-card p,
+.kpi-item p {
   margin: 0;
   color: #718080;
   font-size: 14px;
+  font-weight: 500;
 }
 
-.kpi-card h3 {
-  margin: 16px 0 0;
+.kpi-card h3,
+.kpi-item h3 {
+  margin: 14px 0 0;
   color: #173b3b;
-  font-size: 29px;
+  font-size: 28px;
   font-weight: 600;
 }
 
-.kpi-card span {
+.kpi-item > span {
   display: block;
   margin-top: 8px;
   color: #899898;
   font-size: 11px;
 }
 
+.kpi-divider {
+  width: 1px;
+  align-self: stretch;
+  flex-shrink: 0;
+  background: #e8eeee;
+}
+
+/* Average dwell time card */
+
+.kpi-card-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+
+
+.kpi-card-secondary > p {
+  max-width: 150px;
+  line-height: 1.4;
+}
+
+.kpi-card-secondary h3 {
+  margin: 0;
+  white-space: nowrap;
+}
+
+
+.kpi-card-secondary .comparison-indicator {
+  margin-top: 0;
+}
+
+/* Yesterday comparison indicator */
+
+.comparison-indicator {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.comparison-indicator strong {
+  font-weight: 600;
+}
+
+.comparison-indicator.increase {
+  color: #21966c;
+}
+
+.comparison-indicator.decrease {
+  color: #dc5b5b;
+}
+
+.comparison-indicator.neutral,
+.comparison-text {
+  color: #899898;
+  font-size: 12px;
+}
+
+/* Charts */
+
 .chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+.chart-card {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e8eeee;
+  border-radius: 8px;
 }
 
 .chart-card h3 {
@@ -84,36 +194,7 @@
   grid-column: 1 / -1;
 }
 
-@media (max-width: 900px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .chart-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .chart-card-wide {
-    grid-column: auto;
-  }
-}
-
-@media (max-width: 600px) {
-  .dashboard-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .dashboard-toolbar select {
-    width: 100%;
-  }
-
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-
+/* Recent crowd activity */
 
 .recent-activity {
   margin-top: 24px;
@@ -177,7 +258,75 @@
   color: #25845a;
 }
 
+/* Tablet */
+
+@media (max-width: 1200px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+ .kpi-card-secondary {
+    grid-template-columns: minmax(100px, 1fr) max-content;
+    row-gap: 12px;
+  }
+
+  .kpi-card-secondary .comparison-indicator {
+    grid-column: 1 / -1;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card-wide {
+    grid-column: auto;
+  }
+}
+
+/* Mobile */
+
 @media (max-width: 600px) {
+  .dashboard-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .date-range-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .date-control {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .date-control input {
+    width: 100%;
+  }
+
+  .kpi-card {
+    padding: 18px;
+  }
+
+  .kpi-card-primary {
+    gap: 14px;
+  }
+
+  .kpi-card h3,
+  .kpi-item h3 {
+    font-size: 23px;
+  }
+
+  .kpi-card-secondary {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+
+  .kpi-card-secondary .comparison-indicator {
+    grid-column: auto;
+  }
+
   .activity-item {
     align-items: flex-start;
     flex-direction: column;
@@ -186,4 +335,25 @@
   .activity-meta {
     flex-wrap: wrap;
   }
+}
+
+
+/* Average dwell time alignment fix */
+
+.kpi-card-secondary {
+  grid-template-columns: minmax(110px, 1fr) max-content minmax(155px, 1.2fr);
+  column-gap: 12px;
+}
+
+.kpi-card-secondary .comparison-indicator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.kpi-card-secondary .comparison-indicator span:last-child {
+  grid-column: 1 / -1;
+  white-space: nowrap;
 }

@@ -1,37 +1,77 @@
-
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, LogOut } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  LogOut,
+  Menu,
+} from "lucide-react";
+
 import "../styles/sidebar.css";
+
 function Sidebar() {
   const navigate = useNavigate();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
   };
 
+  const toggleSidebar = () => {
+    const nextState = !isCollapsed;
+    setIsCollapsed(nextState);
+  };
+
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       <div className="sidebar-brand">
-        <h2>Kloudspot</h2>
-        <span>Crowd Management</span>
+        <div className="brand-logo">
+          {!isCollapsed && (
+            <>
+              <span className="brand-mark">K</span>
+              <h2>Kloudspot</h2>
+            </>
+          )}
+        </div>
+
+        <button
+          className="sidebar-menu-button"
+          onClick={toggleSidebar}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!isCollapsed}
+        >
+          <Menu size={21} />
+        </button>
       </div>
 
       <nav className="sidebar-nav">
-        <NavLink to="/dashboard" className="nav-link">
+        <NavLink
+          to="/dashboard"
+          className="nav-link"
+          title={isCollapsed ? "Overview" : undefined}
+        >
           <LayoutDashboard size={19} />
-          <span>Overview</span>
+          {!isCollapsed && <span>Overview</span>}
         </NavLink>
 
-        <NavLink to="/crowd-entries" className="nav-link">
+        <NavLink
+          to="/crowd-entries"
+          className="nav-link"
+          title={isCollapsed ? "Crowd Entries" : undefined}
+        >
           <Users size={19} />
-          <span>Crowd Entries</span>
+          {!isCollapsed && <span>Crowd Entries</span>}
         </NavLink>
       </nav>
 
-      <button className="logout-button" onClick={handleLogout}>
+      <button
+        className="logout-button"
+        onClick={handleLogout}
+        title={isCollapsed ? "Logout" : undefined}
+      >
         <LogOut size={19} />
-        <span>Logout</span>
+        {!isCollapsed && <span>Logout</span>}
       </button>
     </aside>
   );
