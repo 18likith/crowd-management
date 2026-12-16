@@ -1,0 +1,29 @@
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #f3f6f7;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-header {
+  height: 76px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-bottom: 1px solid #e8eeee;
+}
+
+.dashboard-header h1 {
+  font-size: 21px;
+  color: #173b3b;
+}
+
+.page-content {
+  padding: 28px 32px;
+}

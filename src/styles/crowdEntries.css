@@ -1,0 +1,149 @@
+
+.entries-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.entries-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.entries-toolbar h2 {
+  margin: 0;
+  color: #173b3b;
+  font-size: 23px;
+}
+
+.entries-toolbar p {
+  margin: 7px 0 0;
+  color: #718080;
+  font-size: 14px;
+}
+
+.entries-toolbar select {
+  min-width: 210px;
+  padding: 11px 14px;
+  border: 1px solid #dce4e4;
+  border-radius: 7px;
+  background: #fff;
+  color: #263b3b;
+}
+
+.entries-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8eeee;
+  border-radius: 10px;
+}
+
+.entries-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px;
+  border-bottom: 1px solid #e8eeee;
+}
+
+.entries-card-header h3 {
+  margin: 0;
+  color: #173b3b;
+  font-size: 17px;
+}
+
+.entries-card-header span {
+  color: #718080;
+  font-size: 13px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.entries-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.entries-table th,
+.entries-table td {
+  padding: 16px 22px;
+  border-bottom: 1px solid #edf1f1;
+  font-size: 13px;
+}
+
+.entries-table th {
+  background: #f8fafa;
+  color: #718080;
+  font-weight: 600;
+}
+
+.entries-table td {
+  color: #344646;
+}
+
+.entries-table tbody tr:hover {
+  background: #f8fafa;
+}
+
+.entries-message {
+  padding: 40px 22px;
+  color: #718080;
+  text-align: center;
+  font-size: 14px;
+}
+
+.entries-error {
+  color: #d14343;
+}
+
+.entries-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-top: 1px solid #e8eeee;
+  color: #718080;
+  font-size: 13px;
+}
+
+.entries-pagination div {
+  display: flex;
+  gap: 10px;
+}
+
+.entries-pagination button {
+  padding: 9px 15px;
+  border: 1px solid #dce4e4;
+  border-radius: 6px;
+  background: #fff;
+  color: #344646;
+  cursor: pointer;
+}
+
+.entries-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.entries-pagination button:not(:disabled):hover {
+  background: #edf6f4;
+  border-color: #159b83;
+}
+
+@media (max-width: 600px) {
+  .entries-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .entries-toolbar select {
+    width: 100%;
+  }
+}

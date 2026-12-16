@@ -1,0 +1,17 @@
+
+.dashboard-header {
+  height: 76px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e8eeee;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: #173b3b;
+}
