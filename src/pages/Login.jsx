@@ -43,66 +43,117 @@ function Login() {
         ? "Unable to sign in. Please try again."
         : "";
 
-  return (
-    <main className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <h1>Welcome Back</h1>
-        <p>Sign in to your Crowd Management account</p>
+  
+return (
+  <main className="login-page">
+    {/* Left Welcome Section */}
+    <section className="login-welcome">
+      <div className="welcome-content">
+        <span className="welcome-label">CROWD INTELLIGENCE</span>
 
-        <div className="form-group">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="username"
-            required
-          />
-        </div>
+        <h1>
+          Welcome to the
+          <br />
+          Crowd Management System
+        </h1>
 
-        <div className="form-group">
-          <label htmlFor="password">Password</label>
+        <p>
+          Monitor, analyze and manage real-time crowd insights.
+          Make smarter decisions with powerful analytics and live
+          occupancy monitoring.
+        </p>
 
-          <div className="password-input">
-            <input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
+        <div className="welcome-features">
+          <div className="welcome-feature">
+            <span className="feature-dot" />
+            Real-time crowd monitoring
+          </div>
 
-            <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+          <div className="welcome-feature">
+            <span className="feature-dot" />
+            Intelligent occupancy analytics
+          </div>
+
+          <div className="welcome-feature">
+            <span className="feature-dot" />
+            Live alerts and insights
           </div>
         </div>
+      </div>
+    </section>
 
-        {errorMessage && (
-          <p className="login-error" role="alert">
-            {errorMessage}
+    {/* Right Login Section */}
+    <section className="login-panel">
+      <form className="login-card" onSubmit={handleSubmit}>
+
+        <div className="login-card-body">
+          <h2>Welcome Back</h2>
+
+          <p className="login-subtitle">
+            Sign in to your Crowd Management account
           </p>
-        )}
 
-        <button
-          className="login-submit"
-          type="submit"
-          disabled={loginMutation.isPending}
-        >
-          {loginMutation.isPending ? "Signing in..." : "Sign In"}
-        </button>
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+
+            <div className="password-input">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          {errorMessage && (
+            <p className="login-error" role="alert">
+              {errorMessage}
+            </p>
+          )}
+
+          <button
+            className="login-submit"
+            type="submit"
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending ? "Signing in..." : "Sign In"}
+          </button>
+
+          <p className="login-footer">
+            Secure access to your crowd analytics dashboard
+          </p>
+        </div>
       </form>
-    </main>
-  );
+    </section>
+  </main>
+);
+
 }
 
 export default Login;
