@@ -1,7 +1,7 @@
 
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import CrowdEntries from "../pages/CroudEntries";
-import Login from "../pages/login";
+import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 
 import ProtectedRoute from "../components/ProtectedRoute";
